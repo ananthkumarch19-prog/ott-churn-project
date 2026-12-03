@@ -51,14 +51,15 @@ const PLANS: Record<Platform, string[]> = {
   'Peacock': ['Free','Premium','Premium Plus'],
 };
 
-function rand(min: number, max: number, dec = 0) {
-  const v = Math.random() * (max - min) + min;
-  return dec ? +v.toFixed(dec) : Math.floor(v);
-}
-
-function seeded(id: string, offset: number) {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return ((hash * 2654435761 + offset) >>> 0) / 4294967296;
+// Hash both keys so different customers and features have reproducible variation.
+function seeded(id: string, feature: number) {
+  let hash = 2166136261;
+  for (const char of id + ':' + feature) {
+    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  }
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
 }
 
 export function generateDataset(): Customer[] {
@@ -74,7 +75,7 @@ export function generateDataset(): Customer[] {
     const supportCalls = Math.floor(s(3) * 14);
     const contractType = Math.floor(s(4) * 3);
     const numDevices = Math.floor(s(5) * 5) + 1;
-    const avgWatchHours = +(s(6) * 45 + 0.5).toFixed(1);
+    const avgWatchHours = +(s(6) * 10 + 0.5).toFixed(1);
     const contentDownloads = Math.floor(s(7) * 50);
     const profilesUsed = Math.floor(s(8) * 5) + 1;
     const paymentFailures = Math.floor(s(9) * 5);

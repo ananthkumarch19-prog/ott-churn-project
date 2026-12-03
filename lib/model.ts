@@ -28,6 +28,12 @@ function featureVector(c: Customer, means: number[], stds: number[]): number[] {
   return FEATURE_KEYS.map((k, i) => ((c[k] as number) - means[i]) / stds[i]);
 }
 
+export function hasModelFeatures(value: unknown): value is Customer {
+  if (!value || typeof value !== 'object') return false;
+  const fields = value as Record<string, unknown>;
+  return FEATURE_KEYS.every(key => typeof fields[key] === 'number' && Number.isFinite(fields[key]));
+}
+
 export function trainModel(customers: Customer[]): Model {
   const { means, stds } = normalize(customers);
   const n = FEATURE_KEYS.length;

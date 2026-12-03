@@ -29,8 +29,10 @@ export default function CustomersPage() {
     try {
       const res = await fetch('/api/retention', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: c, churnPct: c.churnPct }) });
       const data = await res.json();
-      setAiRec(r => ({ ...r, [c.id]: data.recommendation }));
-    } catch { setAiRec(r => ({ ...r, [c.id]: 'Reach out with a personalised retention offer.' })); }
+      if (!res.ok) throw new Error('Retention request failed');
+      const source = data.source === 'claude' ? 'Claude' : 'Rule-based';
+      setAiRec(r => ({ ...r, [c.id]: source + ': ' + data.recommendation }));
+    } catch { setAiRec(r => ({ ...r, [c.id]: 'Unable to load a suggestion. Try again.' })); }
     setAiLoading(l => ({ ...l, [c.id]: false }));
   };
 
@@ -141,12 +143,12 @@ export default function CustomersPage() {
                   </div>
                   {aiRec[c.id] ? (
                     <div style={{ background: 'rgba(139,92,246,0.05)', border: '1px solid rgba(139,92,246,0.18)', borderRadius: 7, padding: '12px 14px' }}>
-                      <div style={{ fontSize: 9, color: '#8b5cf6', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 5 }}>✦ AI Strategy</div>
+                      <div style={{ fontSize: 9, color: '#8b5cf6', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 5 }}>✦ Retention Strategy</div>
                       <div style={{ fontSize: 12, color: '#c4b5fd', lineHeight: 1.7 }}>{aiRec[c.id]}</div>
                     </div>
                   ) : (
                     <button onClick={() => getAI(c)} disabled={aiLoading[c.id]} style={{ padding: '9px 18px', borderRadius: 7, border: '1px solid rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.06)', color: '#a78bfa', cursor: 'pointer', fontSize: 11 }}>
-                      {aiLoading[c.id] ? 'Generating…' : '✦ Get AI Retention Strategy'}
+                      {aiLoading[c.id] ? 'Generating…' : '✦ Get Retention Strategy'}
                     </button>
                   )}
                 </div>

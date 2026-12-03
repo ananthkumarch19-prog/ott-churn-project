@@ -122,8 +122,10 @@ export default function DashboardPage() {
         body: JSON.stringify({ customer: c, churnPct: c.churnPct }),
       });
       const data = await res.json();
-      setAiRec(r => ({ ...r, [c.id]: data.recommendation }));
-    } catch { setAiRec(r => ({ ...r, [c.id]: 'Offer a targeted discount and reach out within 48 hours.' })); }
+      if (!res.ok) throw new Error('Retention request failed');
+      const source = data.source === 'claude' ? 'Claude' : 'Rule-based';
+      setAiRec(r => ({ ...r, [c.id]: source + ': ' + data.recommendation }));
+    } catch { setAiRec(r => ({ ...r, [c.id]: 'Unable to load a suggestion. Try again.' })); }
     setAiLoading(l => ({ ...l, [c.id]: false }));
   };
 
@@ -220,7 +222,7 @@ export default function DashboardPage() {
         {/* Table */}
         <div style={{ background: '#0a1628', border: '1px solid #0f2040', borderRadius: 12, overflow: 'hidden' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 0.9fr 1fr 0.9fr 0.9fr 1fr 1.2fr 0.7fr', padding: '10px 18px', borderBottom: '1px solid #0f2040', fontSize: 9, color: '#1e3a5f', letterSpacing: 2, textTransform: 'uppercase' }}>
-            <div>Customer</div><div>Score</div><div>Platform</div><div>Tenure</div><div>Charges</div><div>Watch</div><div>Trend</div><div>AI</div>
+            <div>Customer</div><div>Score</div><div>Platform</div><div>Tenure</div><div>Charges</div><div>Watch</div><div>Trend</div><div>Strategy</div>
           </div>
           {displayed.map(c => (
             <div key={c.id} onClick={() => setSelected(selected?.id === c.id ? null : c)} style={{
@@ -290,12 +292,12 @@ export default function DashboardPage() {
             </div>
             {aiRec[selected.id] ? (
               <div style={{ background: 'rgba(139,92,246,0.05)', border: '1px solid rgba(139,92,246,0.18)', borderRadius: 8, padding: '14px 16px' }}>
-                <div style={{ fontSize: 9, color: '#8b5cf6', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>✦ AI Retention Strategy</div>
+                <div style={{ fontSize: 9, color: '#8b5cf6', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>✦ Retention Strategy</div>
                 <div style={{ fontSize: 12, color: '#c4b5fd', lineHeight: 1.7 }}>{aiRec[selected.id]}</div>
               </div>
             ) : (
               <button onClick={() => getAI(selected)} disabled={aiLoading[selected.id]} style={{ width: '100%', padding: '11px', borderRadius: 8, border: '1px solid rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.06)', color: '#a78bfa', cursor: 'pointer', fontSize: 12 }}>
-                {aiLoading[selected.id] ? 'Generating AI recommendation…' : '✦ Get AI Retention Strategy'}
+                {aiLoading[selected.id] ? 'Generating recommendation…' : '✦ Get Retention Strategy'}
               </button>
             )}
           </div>

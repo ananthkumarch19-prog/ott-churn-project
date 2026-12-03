@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { FEATURE_KEYS, generateDataset } from '@/lib/dataset';
 import { useEffect, useState } from 'react';
 
 const PLATFORMS = [
@@ -14,8 +15,8 @@ const PLATFORMS = [
 ];
 
 const STATS = [
-  { value: '50', label: 'Customers Monitored', suffix: '+' },
-  { value: '94', label: 'Model Accuracy', suffix: '%' },
+  { value: String(generateDataset().length), label: 'Synthetic Subscribers', suffix: '' },
+  { value: String(FEATURE_KEYS.length), label: 'Model Features', suffix: '' },
   { value: '8', label: 'OTT Platforms', suffix: '' },
   { value: '1.8', label: 'Second Updates', suffix: 's' },
 ];
@@ -74,7 +75,7 @@ export default function Home() {
         </h1>
 
         <p style={{ fontSize: 18, color: '#64748b', maxWidth: 560, margin: '0 auto 40px', lineHeight: 1.7 }}>
-          Real-time churn prediction across 8 OTT platforms using logistic regression ML. Identify at-risk subscribers and get AI-powered retention strategies instantly.
+          Explore churn scores for synthetic subscribers across eight streaming platforms. See which signals contribute to risk and compare retention suggestions.
         </p>
 
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 64 }}>
@@ -131,7 +132,7 @@ export default function Home() {
           {[
             { icon: '🧠', title: 'Logistic Regression ML', desc: '11 behavioural features · 800 training epochs · Real-time inference in <10ms' },
             { icon: '⚡', title: 'Live Streaming Data', desc: 'Customer profiles update every 1.8s · Trend sparklines · Historical tracking' },
-            { icon: '✦', title: 'Claude AI Recommendations', desc: 'Platform-specific retention strategies powered by Anthropic Claude API' },
+            { icon: '✦', title: 'Retention Suggestions', desc: 'Rule-based suggestions with optional Claude recommendations' },
           ].map(f => (
             <div key={f.title} style={{ background: '#0a1628', border: '1px solid #0f2040', borderRadius: 12, padding: '28px 24px', textAlign: 'left' }}>
               <div style={{ fontSize: 28, marginBottom: 12 }}>{f.icon}</div>
@@ -144,7 +145,7 @@ export default function Home() {
         {/* CTA */}
         <div style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1))', border: '1px solid rgba(59,130,246,0.2)', borderRadius: 16, padding: '48px', textAlign: 'center' }}>
           <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 32, fontWeight: 700, marginBottom: 12 }}>Ready to reduce churn?</h2>
-          <p style={{ color: '#475569', marginBottom: 28 }}>See real-time predictions and AI-powered retention strategies now.</p>
+          <p style={{ color: '#475569', marginBottom: 28 }}>Explore simulated activity and retention suggestions.</p>
           <Link href="/dashboard" style={{ padding: '14px 40px', background: 'linear-gradient(135deg,#3b82f6,#8b5cf6)', borderRadius: 10, color: '#fff', textDecoration: 'none', fontSize: 16, fontWeight: 700 }}>
             Open Dashboard →
           </Link>

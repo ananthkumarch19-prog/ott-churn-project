@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateDataset } from '@/lib/dataset';
-import { trainModel, predictChurn, getRiskFactors } from '@/lib/model';
+import { trainModel, predictChurn, getRiskFactors, hasModelFeatures } from '@/lib/model';
 
 let cachedModel: ReturnType<typeof trainModel> | null = null;
 
@@ -14,7 +14,10 @@ function getModel() {
 
 export async function POST(req: NextRequest) {
   try {
-    const customer = await req.json();
+    const customer = await req.json().catch(() => null);
+    if (!hasModelFeatures(customer)) {
+      return NextResponse.json({ error: 'All 11 numeric model features are required.' }, { status: 400 });
+    }
     const model = getModel();
     const churnPct = predictChurn(customer, model);
     const factors = getRiskFactors(customer);
